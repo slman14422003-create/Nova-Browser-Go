@@ -64,7 +64,7 @@ object Pwa {
             })
         }
         if (docStart) {
-            val cfg = "{\"v\":2,\"anim\":${Prefs.smoothAnim && Adaptive.level == 0},\"hap\":${Prefs.pwaHaptics}}"
+            val cfg = "{\"v\":2,\"anim\":${Prefs.smoothAnim && Adaptive.level == 0 && !LowEnd.on},\"hap\":${Prefs.pwaHaptics}}"
             runCatching { WebViewCompat.addDocumentStartJavaScript(wv, base.replace("__CFG__", cfg), origins) }
         }
     }
@@ -79,7 +79,7 @@ object Pwa {
         val base = js ?: return
         val o = runCatching { Uri.parse(url) }.getOrNull() ?: return
         if (o.scheme != "https" || "https://${o.host}" !in origins) return
-        val cfg = "{\"v\":2,\"anim\":${Prefs.smoothAnim && Adaptive.level == 0},\"hap\":${Prefs.pwaHaptics}}"
+        val cfg = "{\"v\":2,\"anim\":${Prefs.smoothAnim && Adaptive.level == 0 && !LowEnd.on},\"hap\":${Prefs.pwaHaptics}}"
         wv.evaluateJavascript(base.replace("__CFG__", cfg), null)
     }
 

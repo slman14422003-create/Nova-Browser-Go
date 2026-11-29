@@ -34,6 +34,9 @@ object YtDlp {
     @Volatile private var triedUpdate = false
     @Volatile private var updater: Thread? = null
     @Volatile private var cookiesOn = false
+    // ملف الكوكيز يحوي جلسة Google بنص صريح: يُحذف فور انتهاء آخر عملية yt-dlp تستعمله بدل أن يبقى في الكاش
+    private val cookieFileRef = java.util.concurrent.atomic.AtomicReference<File?>(null)
+    private val activeRuns = java.util.concurrent.atomic.AtomicInteger(0)
 
     private fun isBot(m: String) = m.contains("Sign in to confirm") || m.contains("not a bot")
 
@@ -47,12 +50,18 @@ object YtDlp {
             for (kv in s.split(";")) {
                 val i = kv.indexOf('=')
                 if (i <= 0) continue
-                sb.append(dom).append("\tTRUE\t/\tTRUE\t2147483647\t").append(kv.substring(0, i).trim()).append('\t').append(kv.substring(i + 1).trim()).append('\n')
+                val k = kv.substring(0, i).trim().filter { it != '\t' && it != '\n' && it != '\r' }
+                val v = kv.substring(i + 1).trim().filter { it != '\t' && it != '\n' && it != '\r' }
+                sb.append(dom).append("\tTRUE\t/\tTRUE\t2147483647\t").append(k).append('\t').append(v).append('\n')
                 n++
             }
         }
         if (n == 0) return@runCatching null
-        File(app.cacheDir, "ytdlp").apply { mkdirs() }.let { File(it, "cookies.txt") }.also { it.writeText(sb.toString()) }
+        File(app.cacheDir, "ytdlp").apply { mkdirs() }.let { File(it, "cookies.txt") }.also {
+            it.writeText(sb.toString())
+            it.setReadable(false, false); it.setWritable(false, false); it.setReadable(true, true); it.setWritable(true, true)   // المالك فقط
+            cookieFileRef.set(it)
+        }
     }.getOrNull()
 
     /** يفعّل الكوكيز لبقية الطلبات إن وُجدت جلسة؛ يعيد true إن تغيّر شيء ويستحق إعادة المحاولة. */
@@ -138,6 +147,7 @@ object YtDlp {
     /** يشغّل yt-dlp مع حارس: يقتل العملية إن لم يصل أي ناتج/تقدّم خلال المهلة (كان يعلق عند 0% بلا نهاية). */
     private fun exec(req: YoutubeDLRequest, startMs: Long, idleMs: Long, totalMs: Long, onProgress: ((Float) -> Unit)? = null): String {
         val pid = UUID.randomUUID().toString()
+        activeRuns.incrementAndGet()
         val t0 = SystemClock.elapsedRealtime()
         val last = AtomicLong(t0)
         val got = AtomicBoolean(false)
@@ -164,7 +174,10 @@ object YtDlp {
         } catch (e: Throwable) {
             if (killed.get()) throw IOException(Downloader.str(R.string.dl_err_stalled), e)
             throw e
-        } finally { done.set(true); dog.interrupt() }
+        } finally {
+            done.set(true); dog.interrupt()
+            if (activeRuns.decrementAndGet() <= 0) cookieFileRef.getAndSet(null)?.let { runCatching { it.delete() } }
+        }
     }
 
     private fun request(app: Context, url: String, client: String, ipv4: Boolean = true): YoutubeDLRequest {

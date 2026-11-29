@@ -89,3 +89,17 @@
 - StartPage: press scale on tiles/AI card, staggered entrance for sections (all through Adaptive.ms).
 - I18n.en: 49 new pairs for the wizard strings.
 - Not compiled here. Only core Material icons are used (no material-icons-extended dependency).
+
+## Task: audit (security + performance + AI-mode layout) and UI refresh
+Security
+- yt/YtDlp.kt: the Google session cookie file (cacheDir/ytdlp/cookies.txt) was never deleted; now owner-only and removed when the last yt-dlp process ends; tabs/newlines stripped from cookie values.
+- core/Updater.kt: verifyApk now fails closed (exception, unreadable installed/new signature all reject).
+- yt/PoToken.kt: JS-bridge WebView can no longer navigate away, file/content access off.
+- Wv.lockFiles() applied to the main WebView; Storage.create sanitizes names on API 29+; wider risky-file list; data_extraction_rules.xml (no cloud/device-transfer backup).
+- worker.js: GET/HEAD only, release-asset paths only, manual redirect check (no open proxy).
+Performance / AI layout
+- smooth.js skips AI chat hosts (text-wrap:pretty + relayout per streamed token was heavy); pwa.js banner sweep limited off YouTube; pwa animations off on LowEnd.
+- Site bar now fades (no slide) so it matches the instant page padding change; bar hides while typing; Kotlin scrollIntoView skipped on AI pages; JS reveal ignores fixed/sticky composers and uses block:nearest.
+UI
+- New palette (ink + indigo), shapes, typography in ui/Theme.kt and res/*; rounded bottom bar; gradient AI card on start page.
+- NOT compiled here (no Gradle offline): build in CI and check.

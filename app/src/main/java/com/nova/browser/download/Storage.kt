@@ -44,8 +44,9 @@ object Storage {
     /** ينشئ ملفاً فارغاً جديداً (باسم فريد) ويعيد Uri له. */
     fun create(c: Context, name: String, mime: String): Uri {
         if (scoped) {
+            val clean = name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_").trim().trimStart('.').take(120).ifBlank { "file" }
             val v = ContentValues().apply {
-                put(MediaStore.Downloads.DISPLAY_NAME, name)
+                put(MediaStore.Downloads.DISPLAY_NAME, clean)
                 if (mime.isNotBlank()) put(MediaStore.Downloads.MIME_TYPE, mime)
                 put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + FOLDER)
                 put(MediaStore.Downloads.IS_PENDING, 1)

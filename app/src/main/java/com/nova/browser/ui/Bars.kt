@@ -88,7 +88,11 @@ fun BottomPill(
     var fill by remember { mutableStateOf<String?>(null) } // اقتراح طُلب إدراجه في الحقل
     LaunchedEffect(editing) { if (!editing) { query = ""; fill = null } }
 
-    Surface(Modifier.imePadding().fillMaxWidth(), shape = RectangleShape, color = cs.background) {
+    Surface(
+        Modifier.imePadding().fillMaxWidth(),
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp), color = cs.surfaceContainer,
+        border = BorderStroke(1.dp, cs.outlineVariant)
+    ) {
         Column(Modifier.navigationBarsPadding()) {
             if (editing) SuggestionsPanel(
                 query = query,
@@ -133,7 +137,7 @@ fun BottomPill(
                             Icon(if (tab.canBack) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Home, if (tab.canBack) L("رجوع") else L("الرئيسية"))
                         }
                         Row(
-                            Modifier.weight(1f).height(48.dp).clip(CircleShape).background(cs.surfaceContainerHigh)
+                            Modifier.weight(1f).height(48.dp).clip(CircleShape).background(cs.background)
                                 .pointerInput(Unit) {
                                     var dx = 0f; var dy = 0f
                                     detectDragGestures(
@@ -182,7 +186,7 @@ fun RoundBtn(onClick: () -> Unit, enabled: Boolean = true, content: @Composable 
     val cs = MaterialTheme.colorScheme
     val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Box(
-        Modifier.padding(horizontal = 2.dp).size(48.dp).pressScale(src, 0.9f).clip(CircleShape).background(cs.surfaceContainerHigh)
+        Modifier.padding(horizontal = 2.dp).size(48.dp).pressScale(src, 0.9f).clip(CircleShape).background(cs.surfaceContainerHigh.copy(alpha = 0.8f))
             .clickable(interactionSource = src, indication = androidx.compose.foundation.LocalIndication.current, enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) { CompositionLocalProvider(LocalContentColor provides cs.onSurface) { content() } }

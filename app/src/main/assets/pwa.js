@@ -271,7 +271,11 @@
         var a = document.activeElement;
         if (!editable(a)) return;
         var r = a.getBoundingClientRect(), vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-        if (r.bottom > vh - 12 || r.top < 8) safe(function () { a.scrollIntoView({ block: 'center', behavior: 'auto' }); });
+        if (r.bottom > vh - 12 || r.top < 8) safe(function () {
+          // خانة المحادثة غالباً ثابتة (fixed/sticky) أسفل الصفحة: تمريرها للمنتصف يقفز بالصفحة كلها، فنكتفي بأقل حركة
+          for (var p = a; p && p !== document.body; p = p.parentElement) { var ps = getComputedStyle(p).position; if (ps === 'fixed' || ps === 'sticky') return; }
+          a.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+        });
       }, 90);
     }
     document.addEventListener('focusin', function (e) { if (editable(e.target)) reveal(); }, true);
@@ -325,7 +329,7 @@
     function startSweep() {
       if (LIGHT) return;
       sweep();
-      new MutationObserver(function () { if (!sweepT && sweepN < 40 && !document.hidden) sweepT = setTimeout(sweep, 1800); })
+      new MutationObserver(function () { if (!sweepT && sweepN < (YT ? 40 : 8) && !document.hidden) sweepT = setTimeout(sweep, YT ? 1800 : 3000); })
         .observe(root, { childList: true, subtree: true });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startSweep); else startSweep();

@@ -826,7 +826,8 @@ fun BrowserApp(startUrl: String, dlTrigger: Int, inPip: Boolean = false, incomin
     }
     // بعد انكماش الصفحة فوق الكيبورد: نمرّر خانة الإدخال الفعّالة إلى منتصف الصفحة كي لا يغطيها الكيبورد (خانة المحادثة أسفل الصفحة)
     LaunchedEffect(pageTyping, imeSettled.value) {
-        if (pageTyping && imeSettled.value > 0) {
+        // مواقع الذكاء الاصطناعي يتولاها pwa.js (يتجاهل العناصر الثابتة)؛ تنفيذ الاثنين معاً كان يسبب قفزتين متتاليتين
+        if (pageTyping && imeSettled.value > 0 && Pwa.kind(tab.url) == SiteKind.NONE) {
             kotlinx.coroutines.delay(120)
             tab.webView?.evaluateJavascript(
                 "(function(){var e=document.activeElement;if(e&&e!==document.body&&e.scrollIntoView)e.scrollIntoView({block:'center',behavior:'auto'})})()", null
@@ -837,7 +838,11 @@ fun BrowserApp(startUrl: String, dlTrigger: Int, inPip: Boolean = false, incomin
     Box(Modifier.fillMaxSize()) {
         Surface(Modifier.fillMaxSize(), color = cs.background) {
             // وضع التطبيق: الارتفاع يتبدّل فوراً (تحريك ارتفاع الـ WebView كل إطار يسبب تقطيعاً)، والشريط نفسه ينزلق على طبقة الرسم
-            val site = if (Prefs.pwaMode && !inPip && customView == null) Pwa.info(tab.url) else null
+            val siteRaw = if (Prefs.pwaMode && !inPip && customView == null) Pwa.info(tab.url) else null
+            // أثناء الكتابة تُخفى الشريط العلوي: على الشاشات الصغيرة لا يبقى مكان للمحادثة بين الشريط والكيبورد.
+            // القيمة تتغيّر مرتين فقط (مع استقرار الكيبورد) فتتزامن مع إعادة قياس الصفحة نفسها.
+            val barHidden by remember { derivedStateOf { pageTyping && imeSettled.value > 0 } }
+            val site = if (barHidden) null else siteRaw
             val barH = if (site != null) Pwa.BAR_H.dp else 0.dp
             // لون شريط الحالة يتبع لون شريط الموقع (كان خلفية سادة بينما الشريط مائل للون الهوية)
             AnimatedVisibility(visible = site != null, enter = fadeIn(tween(Adaptive.ms(160))), exit = fadeOut(tween(Adaptive.ms(120)))) { StatusBarWash() }

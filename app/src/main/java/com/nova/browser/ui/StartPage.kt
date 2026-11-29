@@ -37,7 +37,7 @@ const val AI_MODE_URL = "https://www.google.com/search?udm=50"
 private fun SiteTile(st: Site, modifier: Modifier, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    Surface(onClick = onClick, interactionSource = src, shape = RoundedCornerShape(24.dp), color = cs.surfaceContainerHigh, modifier = modifier.pressScale(src, 0.95f)) {
+    Surface(onClick = onClick, interactionSource = src, shape = RoundedCornerShape(20.dp), color = cs.surfaceContainer, modifier = modifier.pressScale(src, 0.95f)) {
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             IconCircle {
                 if (st.icon != null) Icon(st.icon, null, Modifier.size(22.dp), tint = cs.onSurface)
@@ -113,21 +113,24 @@ fun StartPage(
 
         // وضع الذكاء الاصطناعي: بطاقة هادئة بألوان التطبيق فقط (لمسة التمييز tertiary)
         Surface(
-            onClick = onAi, interactionSource = aiSrc, shape = RoundedCornerShape(28.dp), color = cs.surfaceContainerHigh,
+            onClick = onAi, interactionSource = aiSrc, shape = RoundedCornerShape(28.dp), color = androidx.compose.ui.graphics.Color.Transparent,
+            contentColor = cs.onTertiary,
             modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = a2; translationY = (1f - a2) * 28f }.pressScale(aiSrc, 0.98f)
+                .clip(RoundedCornerShape(28.dp))
+                .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(cs.tertiary, androidx.compose.ui.graphics.lerp(cs.tertiary, cs.primaryContainer, 0.35f))))
         ) {
-            Row(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(44.dp).clip(CircleShape).background(cs.primaryContainer), contentAlignment = Alignment.Center) {
-                    Text("✦", color = cs.tertiary, fontSize = 20.sp)
+            Row(Modifier.padding(horizontal = 18.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(44.dp).clip(CircleShape).background(cs.onTertiary.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+                    Text("✦", color = cs.onTertiary, fontSize = 20.sp)
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(L("وضع الذكاء الاصطناعي"), style = MaterialTheme.typography.labelMedium, color = cs.tertiary)
-                    Text(L("اسأل Google أي شيء"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Text(L("اطرح سؤالك كاملاً واحصل على إجابة مفصّلة"), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(L("وضع الذكاء الاصطناعي"), style = MaterialTheme.typography.labelMedium, color = cs.onTertiary.copy(alpha = 0.8f))
+                    Text(L("اسأل Google أي شيء"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = cs.onTertiary)
+                    Text(L("اطرح سؤالك كاملاً واحصل على إجابة مفصّلة"), style = MaterialTheme.typography.bodySmall, color = cs.onTertiary.copy(alpha = 0.8f), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 Spacer(Modifier.width(10.dp))
-                Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = cs.onSurfaceVariant)
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = cs.onTertiary)
             }
         }
 

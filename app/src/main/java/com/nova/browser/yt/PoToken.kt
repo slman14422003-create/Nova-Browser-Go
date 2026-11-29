@@ -52,6 +52,8 @@ object PoToken {
                 holder.set(wv)
                 wv.settings.javaScriptEnabled = true
                 wv.settings.domStorageEnabled = true
+                wv.settings.allowFileAccess = false; wv.settings.allowContentAccess = false
+                Wv.lockFiles(wv.settings)
                 wv.addJavascriptInterface(Bridge(
                     { j ->
                         runCatching {
@@ -63,6 +65,8 @@ object PoToken {
                     { m -> err.set(m); latch.countDown() }
                 ), "Android")
                 wv.webViewClient = object : WebViewClient() {
+                    // الجسر Android مكشوف لكل إطار في هذا الـ WebView: لا نسمح بأي تنقّل خارج الصفحة المحلية
+                    override fun shouldOverrideUrlLoading(v: WebView, r: android.webkit.WebResourceRequest): Boolean = true
                     override fun onPageFinished(v: WebView, u: String) {
                         if (started.compareAndSet(false, true)) v.evaluateJavascript("run(" + JSONArray(ids).toString() + ")", null)
                     }

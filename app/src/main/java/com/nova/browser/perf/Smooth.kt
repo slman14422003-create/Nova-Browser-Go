@@ -276,12 +276,11 @@ object NovaMotion {
     }
 
     /** الشريط العلوي: ينزل من الأعلى. */
+    // ظهور بالتلاشي فقط: ارتفاع الصفحة يتغيّر فوراً مع الشريط، والانزلاق كان يترك فراغاً أو تداخلاً أثناء الحركة
     val barEnter: EnterTransition
-        get() = slideInVertically(tween(Adaptive.ms(240), easing = emphasized)) { -it } +
-            fadeIn(tween(Adaptive.ms(180)))
+        get() = fadeIn(tween(Adaptive.ms(160)))
     val barExit: ExitTransition
-        get() = slideOutVertically(tween(Adaptive.ms(160), easing = emphasizedAccel)) { -it } +
-            fadeOut(tween(Adaptive.ms(120)))
+        get() = fadeOut(tween(Adaptive.ms(100)))
 }
 
 /**

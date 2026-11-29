@@ -111,11 +111,12 @@ object Updater {
             val installed = pm.getPackageInfo(c.packageName, flag)
             val mine = if (android.os.Build.VERSION.SDK_INT >= 28) installed.signingInfo?.apkContentsSigners else installed.signatures
             val theirs = if (android.os.Build.VERSION.SDK_INT >= 28) arch.signingInfo?.apkContentsSigners else arch.signatures
-            // فشل مغلق: إن لم نستطع قراءة توقيع الملف المنزَّل نرفضه بدل قبوله (النظام يفحص عند التثبيت أيضاً لكنه خط دفاع ثانٍ)
+            // فشل مغلق في كل الحالات: لا نقبل الملف إن عجزنا عن قراءة أي من التوقيعين
             if (theirs == null || theirs.isEmpty()) "signature unreadable"
-            else if (mine != null && mine.isNotEmpty() && mine.none { m -> theirs.any { it == m } }) "signature mismatch" else null
+            else if (mine == null || mine.isEmpty()) "installed signature unreadable"
+            else if (mine.none { m -> theirs.any { it == m } }) "signature mismatch" else null
         }
-    } catch (_: Throwable) { null }   // تعذّر الفحص المسبق: يبقى فحص النظام عند التثبيت
+    } catch (_: Throwable) { "verification failed" }   // فشل مغلق: لا يُسلَّم الملف للمثبّت إن تعذّر فحصه
 
     private fun reject(f: File, why: String) {
         runCatching { f.delete() }

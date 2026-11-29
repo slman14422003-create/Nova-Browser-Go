@@ -10,7 +10,7 @@
     if (!/Android/i.test(navigator.userAgent)) return;
 
     // يوتيوب/جوجل: صفحاتها تدير تخطيطها بنفسها (المشغّل والواجهة الأصلية)، فلا نضيف شيئاً
-    if (/(^|\.)(youtube\.com|google\.[a-z.]+|googlevideo\.com)$/.test(location.hostname)) return;
+    if (/(^|\.)(youtube\.com|google\.[a-z.]+|googlevideo\.com|gemini\.google\.com|chatgpt\.com|chat\.openai\.com|claude\.ai|perplexity\.ai|copilot\.microsoft\.com|chat\.deepseek\.com|grok\.com|poe\.com|chat\.mistral\.ai)$/.test(location.hostname)) return;   // مواقع الذكاء الاصطناعي: pwa.js يتولاها (text-wrap وإعادة التخطيط مع كل كلمة متدفقة ثقيلة على الأجهزة الضعيفة)
 
     var css =
       'img,video{max-width:100%}' +                                   // صور/فيديو لا تتجاوز عرض الشاشة
@@ -68,7 +68,7 @@
     var BOOST = __BOOST__;
     if (!/^https?:$/.test(location.protocol)) return;
     // يوتيوب/جوجل: تدير تحميلها ومشغّلها بنفسها
-    if (/(^|\.)(youtube\.com|google\.[a-z.]+|googlevideo\.com)$/.test(location.hostname)) return;
+    if (/(^|\.)(youtube\.com|google\.[a-z.]+|googlevideo\.com|gemini\.google\.com|chatgpt\.com|chat\.openai\.com|claude\.ai|perplexity\.ai|copilot\.microsoft\.com|chat\.deepseek\.com|grok\.com|poe\.com|chat\.mistral\.ai)$/.test(location.hostname)) return;   // مواقع الذكاء الاصطناعي: pwa.js يتولاها (text-wrap وإعادة التخطيط مع كل كلمة متدفقة ثقيلة على الأجهزة الضعيفة)
 
     var cn = navigator.connection || {};
     var slow = !!cn.saveData || /(^|-)2g$/.test(cn.effectiveType || '');

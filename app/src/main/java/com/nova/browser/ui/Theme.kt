@@ -14,31 +14,47 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
 import androidx.activity.SystemBarStyle
+import androidx.compose.ui.unit.dp
 
+// هوية Nova: حبر ليلي هادئ + بنفسجي نيلي كلون تمييز وحيد. أسطح مسطّحة (بلا ظلال ولا ضبابية) فتبقى سلسة على الأجهزة الضعيفة.
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF141413), onPrimary = Color(0xFFFAF9F5),
-    primaryContainer = Color(0xFFF6DDD2), onPrimaryContainer = Color(0xFF5A2A1B),
-    secondary = Color(0xFF3D3D3A), onSecondary = Color(0xFFFAF9F5),
-    secondaryContainer = Color(0xFFE0DDD2), onSecondaryContainer = Color(0xFF141413),
-    tertiary = Color(0xFFC6613F), onTertiary = Color.White,
-    background = Color(0xFFFAF9F5), onBackground = Color(0xFF141413),
-    surface = Color(0xFFFAF9F5), onSurface = Color(0xFF141413), onSurfaceVariant = Color(0xFF6B6A68),
-    outline = Color(0xFFB0AEA5), outlineVariant = Color(0xFFE0DDD2),
-    surfaceContainer = Color(0xFFF0EEE6), surfaceContainerHigh = Color(0xFFE9E6DC), surfaceContainerHighest = Color(0xFFDEDBD0)
+    primary = Color(0xFF12141C), onPrimary = Color(0xFFF5F6FA),
+    primaryContainer = Color(0xFFE3E1FF), onPrimaryContainer = Color(0xFF1B1550),
+    secondary = Color(0xFF3A3F4F), onSecondary = Color(0xFFF5F6FA),
+    secondaryContainer = Color(0xFFE4E6EF), onSecondaryContainer = Color(0xFF12141C),
+    tertiary = Color(0xFF5B4DF0), onTertiary = Color.White,
+    background = Color(0xFFF5F6FA), onBackground = Color(0xFF12141C),
+    surface = Color(0xFFF5F6FA), onSurface = Color(0xFF12141C), onSurfaceVariant = Color(0xFF626878),
+    outline = Color(0xFFA3A8B8), outlineVariant = Color(0xFFDDE0EA),
+    surfaceContainer = Color(0xFFECEEF4), surfaceContainerHigh = Color(0xFFE4E7EF), surfaceContainerHighest = Color(0xFFD9DDE8)
 )
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFFFAF9F5), onPrimary = Color(0xFF141413),
-    primaryContainer = Color(0xFF3B2A23), onPrimaryContainer = Color(0xFFF3B49C),
-    secondary = Color(0xFFB0AEA5), onSecondary = Color(0xFF141413),
-    secondaryContainer = Color(0xFF353330), onSecondaryContainer = Color(0xFFFAF9F5),
-    tertiary = Color(0xFFD97757), onTertiary = Color.White,
-    background = Color(0xFF141413), onBackground = Color(0xFFFAF9F5),
-    surface = Color(0xFF141413), onSurface = Color(0xFFFAF9F5), onSurfaceVariant = Color(0xFFB0AEA5),
-    outline = Color(0xFF6B6A68), outlineVariant = Color(0xFF3A3835),
-    surfaceContainer = Color(0xFF1F1E1D), surfaceContainerHigh = Color(0xFF2A2927), surfaceContainerHighest = Color(0xFF353330)
+    primary = Color(0xFFF2F3F8), onPrimary = Color(0xFF0E1016),
+    primaryContainer = Color(0xFF2A2766), onPrimaryContainer = Color(0xFFD9D5FF),
+    secondary = Color(0xFFA7ACBD), onSecondary = Color(0xFF0E1016),
+    secondaryContainer = Color(0xFF2A2F3C), onSecondaryContainer = Color(0xFFF2F3F8),
+    tertiary = Color(0xFFA29BFF), onTertiary = Color(0xFF15103F),
+    background = Color(0xFF0E1016), onBackground = Color(0xFFF2F3F8),
+    surface = Color(0xFF0E1016), onSurface = Color(0xFFF2F3F8), onSurfaceVariant = Color(0xFFA7ACBD),
+    outline = Color(0xFF6B7185), outlineVariant = Color(0xFF2A2E3A),
+    surfaceContainer = Color(0xFF171A23), surfaceContainerHigh = Color(0xFF1F232E), surfaceContainerHighest = Color(0xFF2A2F3C)
 )
 // خط النظام الافتراضي (Roboto/Noto) بدل Serif: أوضح على الشاشات الصغيرة والقديمة، وأخف في التحميل
-private val NovaTypography = Typography()
+private val Base = Typography()
+private val NovaTypography = Typography(
+    headlineMedium = Base.headlineMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+    headlineSmall = Base.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+    titleLarge = Base.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+    titleMedium = Base.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+    labelLarge = Base.labelLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+)
+private val NovaShapes = androidx.compose.material3.Shapes(
+    extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+    small = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+    medium = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+    large = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+    extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(32.dp)
+)
 
 /** سمة التطبيق المشتركة بين نافذة المتصفح ونافذة اللوحات (ألوان، خط، اتجاه RTL/LTR، ألوان أشرطة النظام). */
 @Composable
@@ -52,7 +68,7 @@ fun NovaTheme(activity: ComponentActivity, content: @Composable () -> Unit) {
                 else SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { dark }
         )
     }
-    MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, typography = NovaTypography) {
+    MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, typography = NovaTypography, shapes = NovaShapes) {
         // اتجاه الواجهة يتبع لغة التطبيق (العربية RTL، الإنجليزية LTR)
         CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides
             if (I18n.isEnglish()) androidx.compose.ui.unit.LayoutDirection.Ltr else androidx.compose.ui.unit.LayoutDirection.Rtl) {

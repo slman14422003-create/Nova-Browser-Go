@@ -64,7 +64,7 @@ object Security {
     }
 
     // ---------- التنزيلات ----------
-    private val risky = Regex("""\.(apk|xapk|apks|exe|msi|bat|cmd|scr|jar|vbs|ps1|sh)\b""")
+    private val risky = Regex("""\.(apk|xapk|apks|apkm|dex|exe|msi|msix|appx|bat|cmd|scr|jar|vbs|vbe|jse|wsf|hta|lnk|reg|ps1|sh)\b""")
     fun isRiskyFile(url: String, contentDisposition: String?): Boolean =
         risky.containsMatchIn((url.substringBefore('?') + " " + (contentDisposition ?: "")).lowercase())
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="nova_bg">#FFFAF9F5</color>
-    <color name="nova_ring">#FF141413</color>
-    <color name="nova_spark">#FFC6613F</color>
-    <color name="nova_dot">#FF141413</color>
+    <color name="nova_bg">#FFF5F6FA</color>
+    <color name="nova_ring">#FF12141C</color>
+    <color name="nova_spark">#FF5B4DF0</color>
+    <color name="nova_dot">#FF12141C</color>
 </resources>

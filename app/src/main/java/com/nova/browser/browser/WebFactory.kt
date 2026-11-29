@@ -44,7 +44,7 @@ fun createWebView(ctx: Context, tab: BrowserTab, h: Handlers): WebView = WebView
         mediaPlaybackRequiresUserGesture = false
         javaScriptCanOpenWindowsAutomatically = false   // لا نوافذ منبثقة بلا لمسة من المستخدم
         setSupportMultipleWindows(false)
-        allowFileAccess = false
+        Wv.lockFiles(this)
         setSupportZoom(true); builtInZoomControls = true; displayZoomControls = false
         mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
     }
